@@ -7,8 +7,12 @@ const connectDB = require('./src/config/db');
 
 const app = express();
 
+<<<<<<< HEAD
 // Connect to MongoDB
 connectDB();
+=======
+// Connect to MongoDB only when running the server directly
+>>>>>>> b73eb81 (Initial commit)
 
 // Middleware
 app.use(express.json());
@@ -72,7 +76,57 @@ app.use((err, req, res, next) => {
 });
 
 
+<<<<<<< HEAD
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+=======
+const PORT = parseInt(process.env.PORT, 10) || 5000;
+if (require.main === module) {
+  // Connect to MongoDB and start server when running directly.
+  (async () => {
+    try {
+      await connectDB();
+
+      const maxRetries = 10;
+      let port = PORT;
+      let started = false;
+
+      for (let attempt = 0; attempt < maxRetries && !started; attempt++) {
+        try {
+          await new Promise((resolve, reject) => {
+            const server = app.listen(port);
+            server.on('listening', () => {
+              console.log(`Server running on http://localhost:${port}`);
+              started = true;
+              resolve();
+            });
+            server.on('error', (err) => {
+              reject(err);
+            });
+          });
+        } catch (err) {
+          if (err && err.code === 'EADDRINUSE') {
+            console.warn(`Port ${port} is in use. Trying port ${port + 1}...`);
+            port += 1;
+          } else {
+            console.error('Failed to start server:', err);
+            process.exit(1);
+          }
+        }
+      }
+
+      if (!started) {
+        console.error(`Unable to start server after ${maxRetries} attempts.`);
+        process.exit(1);
+      }
+    } catch (err) {
+      console.error('Startup error:', err);
+      process.exit(1);
+    }
+  })();
+}
+
+module.exports = app;
+>>>>>>> b73eb81 (Initial commit)

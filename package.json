@@ -6,7 +6,11 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
+<<<<<<< HEAD
     "test": "echo \"Error: no test specified\" && exit 1"
+=======
+    "test": "mocha --exit --recursive tests"
+>>>>>>> b73eb81 (Initial commit)
   },
   "keywords": [
     "career",
@@ -30,6 +34,13 @@
     "pdfkit": "^0.13.0"
   },
   "devDependencies": {
+<<<<<<< HEAD
     "nodemon": "^3.0.2"
+=======
+    "nodemon": "^3.0.2",
+    "mocha": "^10.2.0",
+    "chai": "^4.3.8",
+    "chai-http": "^4.3.0"
+>>>>>>> b73eb81 (Initial commit)
   }
 }

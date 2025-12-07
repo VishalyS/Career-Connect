@@ -10,12 +10,18 @@ exports.jobsPage = async (req, res) => {
     const skip = (page - 1) * limit;
 
     const assessment = await Assessment.findOne({ studentId: req.user.id }).sort({ createdAt: -1 });
+<<<<<<< HEAD
     let filter = {};
 
     if (assessment) {
       filter.careerPath = assessment.recommendedCareer;
     }
 
+=======
+    // Always show all jobs to the student on the jobs page (do not filter by recommended career)
+    let filter = {};
+
+>>>>>>> b73eb81 (Initial commit)
     const jobs = await Job.find(filter).limit(limit).skip(skip).sort({ postedAt: -1 });
 
     const totalJobs = await Job.countDocuments(filter);
@@ -132,3 +138,41 @@ exports.savedJobs = async (req, res) => {
     });
   }
 };
+<<<<<<< HEAD
+=======
+
+// API: return all jobs as JSON (for students)
+exports.getAllJobsApi = async (req, res) => {
+  try {
+    const jobs = await Job.find().sort({ postedAt: -1 });
+    return res.json({ success: true, jobs });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, error: 'Error fetching jobs' });
+  }
+};
+
+// Render an info-only page showing all jobs (no save buttons)
+exports.jobsInfoPage = async (req, res) => {
+  try {
+    const jobs = await Job.find().sort({ postedAt: -1 });
+
+    res.render('jobs/jobs-info', {
+      title: 'All Job Opportunities - CareerConnect',
+      jobs,
+      user: req.session?.user || null,
+      isStudent: req.session?.user?.role === 'student',
+      isMentor: req.session?.user?.role === 'mentor',
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).render('error', {
+      title: '500 - Server Error',
+      message: 'Error loading jobs',
+      user: req.session?.user || null,
+      isStudent: req.session?.user?.role === 'student',
+      isMentor: req.session?.user?.role === 'mentor',
+    });
+  }
+};
+>>>>>>> b73eb81 (Initial commit)
